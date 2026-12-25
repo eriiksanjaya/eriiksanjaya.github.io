@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aspect Ratio & Scale Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+  <main class="max-w-4xl mx-auto p-4 sm:p-8">
+    <header class="mb-7">
+      <h1 class="text-2xl font-bold">Aspect Ratio Calculator</h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Hitung rasio aspek dan buat ukuran gambar hasil scale-up.
+      </p>
+    </header>
+
+    <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="text-sm font-semibold block mb-2">Lebar (px)</label>
+          <input id="width" type="number" min="1" value="565"
+            class="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div>
+          <label class="text-sm font-semibold block mb-2">Tinggi (px)</label>
+          <input id="height" type="number" min="1" value="380"
+            class="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+      </div>
+
+      <div class="mt-5">
+        <label class="text-sm font-semibold block mb-2">Jumlah scale-up</label>
+        <input id="scaleCount" type="number" min="1" max="20" value="3"
+          class="w-full border rounded-xl p-3 outline-none focus:ring-2 focus:ring-blue-500">
+        <p class="text-xs text-slate-400 mt-1">
+          Contoh 3 berarti menghasilkan ukuran 2×, 3×, dan 4×.
+        </p>
+      </div>
+
+      <div class="mt-5">
+        <label class="text-sm font-semibold block mb-2">Mode pembulatan</label>
+        <select id="roundMode" class="w-full border rounded-xl p-3 bg-white">
+          <option value="round">Pembulatan terdekat</option>
+          <option value="floor">Bulat ke bawah</option>
+          <option value="ceil">Bulat ke atas</option>
+        </select>
+      </div>
+
+      <button id="calculate"
+        class="mt-5 w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl p-3">
+        Hitung Ukuran
+      </button>
+      <p id="error" class="text-sm text-red-600 mt-3 hidden"></p>
+    </section>
+
+    <section id="summary" class="hidden mt-5 grid grid-cols-2 gap-3">
+      <div class="bg-white rounded-xl border p-4">
+        <p class="text-xs text-slate-500">Rasio desimal</p>
+        <p id="ratio" class="text-xl font-bold mt-1"></p>
+      </div>
+      <div class="bg-white rounded-xl border p-4">
+        <p class="text-xs text-slate-500">Rasio sederhana</p>
+        <p id="simpleRatio" class="text-xl font-bold mt-1"></p>
+      </div>
+    </section>
+
+    <section id="results" class="mt-5 space-y-3"></section>
+
+    <button id="copyAll"
+      class="hidden mt-4 w-full border border-slate-300 bg-white hover:bg-slate-50 rounded-xl p-3 font-semibold text-sm">
+      Salin Semua Hasil
+    </button>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+
+    let output = [];
+
+    function gcd(a, b) {
+      while (b !== 0) {
+        const t = b;
+        b = a % b;
+        a = t;
+      }
+      return a;
+    }
+
+    function format(n) {
+      return Number(n).toLocaleString("id-ID");
+    }
+
+    function calculate() {
+      const w = Number($("width").value);
+      const h = Number($("height").value);
+      const count = Number($("scaleCount").value);
+      const mode = $("roundMode").value;
+
+      $("error").classList.add("hidden");
+      $("results").innerHTML = "";
+      $("copyAll").classList.add("hidden");
+      $("summary").classList.add("hidden");
+      output = [];
+
+      if (!Number.isInteger(w) || !Number.isInteger(h) ||
+          w <= 0 || h <= 0) {
+        showError("Lebar dan tinggi harus berupa angka positif.");
+        return;
+      }
+
+      if (!Number.isInteger(count) || count < 1 || count > 20) {
+        showError("Jumlah scale-up harus antara 1 sampai 20.");
+        return;
+      }
+
+      const divisor = gcd(w, h);
+      const ratioW = w / divisor;
+      const ratioH = h / divisor;
+
+      $("ratio").textContent = (w / h).toFixed(6);
+      $("simpleRatio").textContent = ratioW + " : " + ratioH;
+      $("summary").classList.remove("hidden");
+
+      const round = n => {
+        if (mode === "floor") return Math.floor(n);
+        if (mode === "ceil") return Math.ceil(n);
+        return Math.round(n);
+      };
+
+      for (let i = 1; i <= count; i++) {
+        const scale = i + 1;
+        const newW = round(w * scale);
+        const newH = round(h * scale);
+
+        const actualRatio = newW / newH;
+        const diff = Math.abs((actualRatio / (w / h) - 1) * 100);
+
+        output.push({
+          scale,
+          width: newW,
+          height: newH,
+          diff
+        });
+      }
+
+      renderResults();
+    }
+
+    function renderResults() {
+      output.forEach((item, index) => {
+        const div = document.createElement("div");
+        div.className = "bg-white border border-slate-200 rounded-xl p-4";
+
+        const title = document.createElement("div");
+        title.className = "flex justify-between items-center mb-3";
+
+        const name = document.createElement("span");
+        name.className = "font-bold";
+        name.textContent = "Scale " + item.scale + "×";
+
+        const badge = document.createElement("span");
+        badge.className = "text-xs bg-blue-50 text-blue-700 rounded-full px-3 py-1";
+        badge.textContent = "+" + item.diff.toFixed(4) + "% selisih rasio";
+
+        title.append(name, badge);
+
+        const row = document.createElement("div");
+        row.className = "flex justify-between items-center gap-2";
+
+        const size = document.createElement("div");
+        size.className = "text-xl font-bold tabular-nums";
+        size.textContent = format(item.width) + " × " + format(item.height) + " px";
+
+        const button = document.createElement("button");
+        button.className = "shrink-0 border rounded-lg px-3 py-2 text-sm hover:bg-slate-50";
+        button.textContent = "Salin";
+        button.addEventListener("click", async () => {
+          await navigator.clipboard.writeText(item.width + " x " + item.height);
+          button.textContent = "Tersalin!";
+          setTimeout(() => button.textContent = "Salin", 1500);
+        });
+
+        row.append(size, button);
+        div.append(title, row);
+        $("results").append(div);
+      });
+
+      $("copyAll").classList.remove("hidden");
+    }
+
+    function showError(message) {
+      $("error").textContent = message;
+      $("error").classList.remove("hidden");
+    }
+
+    $("calculate").addEventListener("click", calculate);
+
+    $("copyAll").addEventListener("click", async () => {
+      const text = output.map(item =>
+        item.width + " x " + item.height
+      ).join("\n");
+
+      await navigator.clipboard.writeText(text);
+      $("copyAll").textContent = "Semua hasil tersalin!";
+      setTimeout(() => $("copyAll").textContent = "Salin Semua Hasil", 1500);
+    });
+
+    ["width", "height", "scaleCount", "roundMode"].forEach(id => {
+      $(id).addEventListener("change", calculate);
+    });
+
+    calculate();
+  </script>
+</body>
+</html>

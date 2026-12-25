@@ -9,21 +9,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
 
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif']
-                    }
-                }
-            }
-        };
-    </script>
-
     <style>
         body {
-            font-family: Inter, sans-serif;
+            font-family: Arial, sans-serif;
         }
 
         .base64-input {
@@ -38,455 +26,720 @@
 
 <body class="min-h-screen bg-slate-50 text-slate-900">
 
-    <main class="mx-auto max-w-4xl px-4 py-10">
+<main class="mx-auto max-w-4xl px-4 py-10">
 
-        <!-- Header -->
-        <header class="mb-8 flex items-start justify-between">
+    <!-- Header -->
+    <header class="mb-8">
+        <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-teal-700">
+            <i data-lucide="image" class="h-4 w-4"></i>
+            Image Tools
+        </div>
+
+        <h1 class="text-2xl font-bold tracking-tight">
+            Image to Base64
+        </h1>
+
+        <p class="mt-2 text-sm text-slate-500">
+            Optimize images and convert them into Base64.
+        </p>
+    </header>
+
+    <!-- Settings -->
+    <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5">
+
+        <div class="mb-5 flex items-center justify-between">
             <div>
-                <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-teal-700">
-                    <i data-lucide="image" class="h-4 w-4"></i>
-                    Image Tools
-                </div>
-
-                <h1 class="text-2xl font-bold tracking-tight">
-                    Image to Base64
-                </h1>
-
-                <p class="mt-2 text-sm text-slate-500">
-                    Convert images into raw Base64 strings.
+                <h2 class="font-semibold">Image Optimization</h2>
+                <p class="mt-1 text-xs text-slate-500">
+                    Settings apply to all uploaded images.
                 </p>
             </div>
 
-            <div class="rounded-xl border border-slate-200 bg-white p-3">
-                <i data-lucide="file-image" class="h-6 w-6 text-teal-600"></i>
+            <div class="rounded-lg bg-teal-50 p-2 text-teal-700">
+                <i data-lucide="sliders-horizontal" class="h-5 w-5"></i>
             </div>
-        </header>
+        </div>
 
-        <!-- Upload -->
-        <section class="mb-8">
-            <label
-                for="fileInput"
-                class="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white px-6 py-12 text-center transition hover:border-teal-500 hover:bg-teal-50/30"
-            >
-                <div class="mb-4 rounded-xl bg-teal-50 p-4 text-teal-700 transition group-hover:bg-teal-100">
-                    <i data-lucide="upload-cloud" class="h-7 w-7"></i>
-                </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
 
-                <p class="font-semibold text-slate-800">
-                    Click to upload images
-                </p>
-
-                <p class="mt-2 text-xs text-slate-500">
-                    PNG, JPG, WEBP · Multiple files supported
-                </p>
+            <div>
+                <label for="width" class="mb-2 block text-xs font-semibold text-slate-600">
+                    Width (px)
+                </label>
 
                 <input
-                    type="file"
-                    id="fileInput"
-                    accept="image/png,image/jpeg,image/webp"
-                    multiple
-                    class="hidden"
+                    id="width"
+                    type="number"
+                    min="1"
+                    max="10000"
+                    value="800"
+                    class="h-11 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
                 >
-            </label>
-        </section>
+            </div>
 
-        <!-- Result Header -->
-        <section class="mb-4 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <div class="flex items-center gap-2">
-                    <h2 class="font-semibold">Converted Images</h2>
+                <label class="mb-2 block text-xs font-semibold text-slate-600">
+                    Height
+                </label>
 
-                    <span
-                        id="imageCount"
-                        class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600"
-                    >
-                        0
+                <div class="flex h-11 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-600">
+                    Auto
+                    <span class="ml-auto text-xs text-slate-400">Proportional</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="mb-2 block text-xs font-semibold text-slate-600">
+                    Output Format
+                </label>
+
+                <div class="flex h-11 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-medium text-slate-700">
+                    WebP
+                    <span class="ml-auto text-xs text-teal-600">.webp</span>
+                </div>
+            </div>
+
+            <div class="sm:col-span-3">
+                <div class="mb-2 flex items-center justify-between">
+                    <label for="quality" class="text-xs font-semibold text-slate-600">
+                        WebP Quality
+                    </label>
+
+                    <span id="qualityValue" class="text-xs font-bold text-teal-700">
+                        80%
                     </span>
                 </div>
 
-                <p class="mt-1 text-xs text-slate-500">
-                    Base64 values without Data URI prefix.
-                </p>
-            </div>
-
-            <div id="globalActions" class="hidden items-center gap-2">
-                <button
-                    id="copyAllBtn"
-                    class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold transition hover:bg-slate-100"
+                <input
+                    id="quality"
+                    type="range"
+                    min="10"
+                    max="100"
+                    value="80"
+                    class="h-2 w-full cursor-pointer accent-teal-700"
                 >
-                    <i data-lucide="copy" class="h-4 w-4"></i>
-                    Copy All
-                </button>
 
-                <button
-                    id="exportBtn"
-                    class="flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
-                >
-                    <i data-lucide="download" class="h-4 w-4"></i>
-                    Export JS
-                </button>
-            </div>
-        </section>
-
-        <!-- Image List -->
-        <section id="imageList" class="space-y-3">
-
-            <!-- Empty State -->
-            <div
-                id="emptyState"
-                class="rounded-xl border border-slate-200 bg-white py-16 text-center"
-            >
-                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
-                    <i data-lucide="images" class="h-6 w-6"></i>
+                <div class="mt-2 flex justify-between text-[10px] text-slate-400">
+                    <span>Smaller file</span>
+                    <span>Higher quality</span>
                 </div>
-
-                <p class="text-sm font-semibold text-slate-700">
-                    No images uploaded
-                </p>
-
-                <p class="mt-1 text-xs text-slate-400">
-                    Upload images to start converting.
-                </p>
             </div>
 
-        </section>
+        </div>
 
-        <!-- Footer -->
-        <footer class="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 text-xs text-slate-400">
-            <span class="flex items-center gap-2">
-                <i data-lucide="shield-check" class="h-4 w-4"></i>
-                100% Local Processing
-            </span>
+        <div class="mt-4 flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-xs leading-relaxed text-blue-700">
+            <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0"></i>
+            Width is the maximum width. Smaller images will not be enlarged. Height automatically follows the original aspect ratio.
+        </div>
 
-            <span>No server upload required</span>
-        </footer>
+    </section>
 
-    </main>
+    <!-- Upload -->
+    <section class="mb-8">
+        <label
+            for="fileInput"
+            class="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white px-6 py-12 text-center transition hover:border-teal-500 hover:bg-teal-50/30"
+        >
+            <div class="mb-4 rounded-xl bg-teal-50 p-4 text-teal-700 group-hover:bg-teal-100">
+                <i data-lucide="upload-cloud" class="h-7 w-7"></i>
+            </div>
 
-    <!-- Toast -->
-    <div
-        id="toast"
-        class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-lg bg-slate-900 px-4 py-3 text-xs font-medium text-white opacity-0 shadow-xl transition-all duration-200 pointer-events-none"
-    ></div>
+            <p class="font-semibold text-slate-800">
+                Click to upload images
+            </p>
 
-    <script>
-    (function () {
-        "use strict";
+            <p class="mt-2 text-xs text-slate-500">
+                PNG, JPG, WEBP · Multiple files supported
+            </p>
 
-        var images = [];
-        var fileInput = document.getElementById("fileInput");
-        var imageList = document.getElementById("imageList");
-        var emptyState = document.getElementById("emptyState");
-        var imageCount = document.getElementById("imageCount");
-        var globalActions = document.getElementById("globalActions");
-        var toastTimer;
+            <input
+                type="file"
+                id="fileInput"
+                accept="image/png,image/jpeg,image/webp"
+                multiple
+                class="hidden"
+            >
+        </label>
+    </section>
 
-        function showToast(message) {
-            var toast = document.getElementById("toast");
+    <!-- Result Header -->
+    <section class="mb-4 flex flex-wrap items-center justify-between gap-4">
 
-            toast.textContent = message;
-            toast.classList.remove("opacity-0", "translate-y-4");
-            toast.classList.add("opacity-100", "translate-y-0");
+        <div>
+            <div class="flex items-center gap-2">
+                <h2 class="font-semibold">Converted Images</h2>
 
-            clearTimeout(toastTimer);
+                <span
+                    id="imageCount"
+                    class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600"
+                >0</span>
+            </div>
 
-            toastTimer = setTimeout(function () {
-                toast.classList.add("opacity-0", "translate-y-4");
-                toast.classList.remove("opacity-100", "translate-y-0");
-            }, 1800);
+            <p class="mt-1 text-xs text-slate-500">
+                Optimized WebP · Raw Base64
+            </p>
+        </div>
+
+        <div id="globalActions" class="hidden items-center gap-2">
+            <button
+                id="copyAllBtn"
+                class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold hover:bg-slate-100"
+            >
+                <i data-lucide="copy" class="h-4 w-4"></i>
+                Copy All
+            </button>
+
+            <button
+                id="exportBtn"
+                class="flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+            >
+                <i data-lucide="download" class="h-4 w-4"></i>
+                Export JS
+            </button>
+        </div>
+
+    </section>
+
+    <!-- Image List -->
+    <section id="imageList" class="space-y-3">
+
+        <div id="emptyState" class="rounded-xl border border-slate-200 bg-white py-16 text-center">
+            <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                <i data-lucide="images" class="h-6 w-6"></i>
+            </div>
+
+            <p class="text-sm font-semibold text-slate-700">
+                No images uploaded
+            </p>
+
+            <p class="mt-1 text-xs text-slate-400">
+                Upload images to start converting.
+            </p>
+        </div>
+
+    </section>
+
+    <!-- Summary -->
+    <section id="summary" class="mt-5 hidden rounded-xl border border-slate-200 bg-white p-4">
+
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+
+            <div>
+                <p class="text-xs text-slate-400">Original Size</p>
+                <p id="originalTotal" class="mt-1 text-lg font-bold">0 KB</p>
+            </div>
+
+            <div>
+                <p class="text-xs text-slate-400">Optimized Size</p>
+                <p id="optimizedTotal" class="mt-1 text-lg font-bold text-teal-700">0 KB</p>
+            </div>
+
+            <div class="col-span-2 sm:col-span-1">
+                <p class="text-xs text-slate-400">Space Saved</p>
+                <p id="savedTotal" class="mt-1 text-lg font-bold text-green-600">0%</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 text-xs text-slate-400">
+        <span class="flex items-center gap-2">
+            <i data-lucide="shield-check" class="h-4 w-4"></i>
+            100% Local Processing
+        </span>
+
+        <span>No server upload required</span>
+    </footer>
+
+</main>
+
+<!-- Toast -->
+<div
+    id="toast"
+    class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-lg bg-slate-900 px-4 py-3 text-xs font-medium text-white opacity-0 shadow-xl transition-all"
+></div>
+
+<script>
+(function () {
+    "use strict";
+
+    var images = [];
+
+    var fileInput = document.getElementById("fileInput");
+    var imageList = document.getElementById("imageList");
+
+    var widthInput = document.getElementById("width");
+    var qualityInput = document.getElementById("quality");
+
+    var qualityValue = document.getElementById("qualityValue");
+    var imageCount = document.getElementById("imageCount");
+    var globalActions = document.getElementById("globalActions");
+    var emptyState = document.getElementById("emptyState");
+
+    var toastTimer;
+
+    // Helpers
+    function showToast(message) {
+        var toast = document.getElementById("toast");
+
+        toast.textContent = message;
+
+        toast.classList.remove("opacity-0", "translate-y-4");
+        toast.classList.add("opacity-100", "translate-y-0");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(function () {
+            toast.classList.add("opacity-0", "translate-y-4");
+            toast.classList.remove("opacity-100", "translate-y-0");
+        }, 1800);
+    }
+
+    function formatSize(bytes) {
+        if (bytes >= 1048576) {
+            return (bytes / 1048576).toFixed(2) + " MB";
         }
 
-        function copyText(value) {
-            if (navigator.clipboard && window.isSecureContext) {
-                return navigator.clipboard.writeText(value);
-            }
-
-            return new Promise(function (resolve, reject) {
-                var textarea = document.createElement("textarea");
-
-                textarea.value = value;
-                textarea.style.position = "fixed";
-                textarea.style.opacity = "0";
-
-                document.body.appendChild(textarea);
-                textarea.select();
-
-                try {
-                    var success = document.execCommand("copy");
-                    textarea.remove();
-
-                    if (success) resolve();
-                    else reject();
-                } catch (error) {
-                    textarea.remove();
-                    reject(error);
-                }
-            });
-        }
-
-        function formatSize(base64) {
-            var bytes = Math.ceil(base64.length * 0.75);
-
-            if (bytes >= 1048576) {
-                return (bytes / 1048576).toFixed(2) + " MB";
-            }
-
+        if (bytes >= 1024) {
             return (bytes / 1024).toFixed(1) + " KB";
         }
 
-        function readImage(file) {
-            return new Promise(function (resolve, reject) {
-                var reader = new FileReader();
+        return bytes + " B";
+    }
 
-                reader.onload = function () {
-                    var result = String(reader.result);
-
-                    resolve({
-                        id: Date.now() + "-" + Math.random().toString(36).slice(2),
-                        name: file.name,
-                        type: file.type,
-                        preview: result,
-                        base64: result.split(",")[1]
-                    });
-                };
-
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
+    function copyText(value) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(value);
         }
 
-        fileInput.addEventListener("change", async function () {
-            var files = Array.prototype.slice.call(fileInput.files);
+        return new Promise(function (resolve, reject) {
+            var textarea = document.createElement("textarea");
 
-            if (!files.length) return;
+            textarea.value = value;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
 
-            var validFiles = files.filter(function (file) {
-                return [
-                    "image/png",
-                    "image/jpeg",
-                    "image/webp"
-                ].indexOf(file.type) !== -1;
-            });
-
-            if (validFiles.length !== files.length) {
-                showToast("Some files were skipped.");
-            }
+            document.body.appendChild(textarea);
+            textarea.select();
 
             try {
-                var results = await Promise.all(
-                    validFiles.map(readImage)
-                );
+                var success = document.execCommand("copy");
+                textarea.remove();
 
-                images = images.concat(results);
-
-                render();
+                if (success) resolve();
+                else reject();
             } catch (error) {
-                showToast("Failed to read image.");
+                textarea.remove();
+                reject(error);
             }
+        });
+    }
 
-            fileInput.value = "";
+    // Read and optimize image
+    function optimizeImage(file) {
+        return new Promise(function (resolve, reject) {
+
+            var reader = new FileReader();
+
+            reader.onload = function () {
+
+                var source = new Image();
+
+                source.onload = function () {
+
+                    var maxWidth = Math.max(
+                        1,
+                        Math.min(10000, parseInt(widthInput.value, 10) || 800)
+                    );
+
+                    var ratio = Math.min(
+                        1,
+                        maxWidth / source.naturalWidth
+                    );
+
+                    var canvas = document.createElement("canvas");
+
+                    canvas.width = Math.max(
+                        1,
+                        Math.round(source.naturalWidth * ratio)
+                    );
+
+                    canvas.height = Math.max(
+                        1,
+                        Math.round(source.naturalHeight * ratio)
+                    );
+
+                    var ctx = canvas.getContext("2d");
+
+                    ctx.drawImage(
+                        source,
+                        0,
+                        0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                    var quality = (
+                        Number(qualityInput.value) / 100
+                    );
+
+                    canvas.toBlob(function (blob) {
+
+                        if (!blob) {
+                            reject(new Error("WebP conversion failed"));
+                            return;
+                        }
+
+                        // Verify actual output format.
+                        if (blob.type !== "image/webp") {
+                            reject(new Error("Browser does not support WebP encoding."));
+                            return;
+                        }
+
+                        var outputReader = new FileReader();
+
+                        outputReader.onload = function () {
+
+                            var dataURI = String(outputReader.result);
+
+                            resolve({
+                                id: Date.now() + "-" + Math.random().toString(36).slice(2),
+                                name: file.name,
+                                preview: dataURI,
+                                base64: dataURI.split(",")[1],
+                                originalSize: file.size,
+                                optimizedSize: blob.size,
+                                width: canvas.width,
+                                height: canvas.height
+                            });
+
+                            canvas.width = 0;
+                            canvas.height = 0;
+                        };
+
+                        outputReader.onerror = reject;
+
+                        outputReader.readAsDataURL(blob);
+
+                    }, "image/webp", quality);
+                };
+
+                source.onerror = function () {
+                    reject(new Error("Invalid image"));
+                };
+
+                source.src = reader.result;
+            };
+
+            reader.onerror = reject;
+
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // Upload
+    fileInput.addEventListener("change", async function () {
+
+        var files = Array.prototype.slice.call(fileInput.files);
+
+        if (!files.length) return;
+
+        var validFiles = files.filter(function (file) {
+            return [
+                "image/png",
+                "image/jpeg",
+                "image/webp"
+            ].indexOf(file.type) !== -1;
         });
 
-        function render() {
-            imageList.innerHTML = "";
+        if (validFiles.length !== files.length) {
+            showToast("Some files were skipped.");
+        }
 
-            imageCount.textContent = images.length;
+        var added = 0;
 
-            emptyState.classList.toggle(
-                "hidden",
-                images.length > 0
-            );
+        for (var i = 0; i < validFiles.length; i++) {
 
-            globalActions.classList.toggle(
-                "hidden",
-                images.length === 0
-            );
+            try {
+                var result = await optimizeImage(validFiles[i]);
 
-            globalActions.classList.toggle(
-                "flex",
-                images.length > 0
-            );
+                images.push(result);
+                added++;
 
-            images.forEach(function (item) {
-                var row = document.createElement("div");
+                render();
 
-                row.className =
-                    "flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-slate-300";
+            } catch (error) {
+                console.error(error);
+                showToast("Failed: " + validFiles[i].name);
+            }
+        }
 
-                var preview = document.createElement("div");
+        if (added > 0) {
+            showToast(added + " image(s) optimized.");
+        }
 
-                preview.className =
-                    "h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-100 bg-slate-50";
+        fileInput.value = "";
+    });
 
-                var img = document.createElement("img");
+    // Quality label
+    qualityInput.addEventListener("input", function () {
+        qualityValue.textContent = qualityInput.value + "%";
+    });
 
-                img.src = item.preview;
-                img.alt = item.name;
-                img.className = "h-full w-full object-contain";
+    // Render
+    function render() {
 
-                preview.appendChild(img);
+        imageList.innerHTML = "";
 
-                var content = document.createElement("div");
+        imageCount.textContent = images.length;
 
-                content.className = "min-w-0 flex-1";
+        emptyState.classList.toggle(
+            "hidden",
+            images.length > 0
+        );
 
-                var metadata = document.createElement("div");
+        globalActions.classList.toggle(
+            "hidden",
+            images.length === 0
+        );
 
-                metadata.className =
-                    "mb-1.5 flex items-center justify-between gap-2";
+        globalActions.classList.toggle(
+            "flex",
+            images.length > 0
+        );
 
-                var filename = document.createElement("span");
+        var originalTotal = 0;
+        var optimizedTotal = 0;
 
-                filename.className =
-                    "truncate text-xs font-medium text-slate-700";
+        images.forEach(function (item) {
 
-                filename.textContent = item.name;
+            originalTotal += item.originalSize;
+            optimizedTotal += item.optimizedSize;
 
-                var size = document.createElement("span");
+            var row = document.createElement("div");
 
-                size.className =
-                    "shrink-0 text-[10px] text-slate-400";
+            row.className =
+                "flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-slate-300";
 
-                size.textContent = formatSize(item.base64);
+            // Preview
+            var preview = document.createElement("div");
 
-                metadata.appendChild(filename);
-                metadata.appendChild(size);
+            preview.className =
+                "h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-100 bg-slate-50";
 
-                var controls = document.createElement("div");
+            var img = document.createElement("img");
 
-                controls.className = "flex min-w-0 items-center gap-2";
+            img.src = item.preview;
+            img.alt = item.name;
 
-                var input = document.createElement("input");
+            img.className = "h-full w-full object-contain";
 
-                input.type = "text";
-                input.readOnly = true;
-                input.value = item.base64;
+            preview.appendChild(img);
 
-                input.className =
-                    "base64-input h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-500 outline-none focus:border-teal-500";
+            // Content
+            var content = document.createElement("div");
 
-                var copyButton = document.createElement("button");
+            content.className = "min-w-0 flex-1";
 
-                copyButton.type = "button";
-                copyButton.title = "Copy Base64";
+            var metadata = document.createElement("div");
 
-                copyButton.className =
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700";
+            metadata.className =
+                "mb-1.5 flex flex-wrap items-center justify-between gap-2";
 
-                copyButton.innerHTML =
-                    '<i data-lucide="copy" class="h-4 w-4"></i>';
+            var filename = document.createElement("span");
 
-                copyButton.addEventListener("click", function () {
-                    copyText(item.base64).then(function () {
+            filename.className =
+                "truncate text-xs font-medium text-slate-700";
+
+            filename.textContent = item.name;
+
+            var size = document.createElement("span");
+
+            size.className =
+                "shrink-0 text-[10px] text-slate-400";
+
+            size.textContent =
+                formatSize(item.originalSize) +
+                " → " +
+                formatSize(item.optimizedSize) +
+                " · " +
+                item.width + "×" + item.height;
+
+            metadata.appendChild(filename);
+            metadata.appendChild(size);
+
+            // Controls
+            var controls = document.createElement("div");
+
+            controls.className =
+                "flex min-w-0 items-center gap-2";
+
+            var input = document.createElement("input");
+
+            input.type = "text";
+            input.readOnly = true;
+            input.value = item.base64;
+
+            input.className =
+                "base64-input h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-500 outline-none focus:border-teal-500";
+
+            // Copy
+            var copyButton = document.createElement("button");
+
+            copyButton.type = "button";
+            copyButton.title = "Copy Base64";
+
+            copyButton.className =
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700";
+
+            copyButton.innerHTML =
+                '<i data-lucide="copy" class="h-4 w-4"></i>';
+
+            copyButton.addEventListener("click", function () {
+
+                copyText(item.base64).then(function () {
+
+                    copyButton.innerHTML =
+                        '<i data-lucide="check" class="h-4 w-4"></i>';
+
+                    copyButton.classList.add(
+                        "bg-green-50",
+                        "text-green-600"
+                    );
+
+                    lucide.createIcons();
+
+                    showToast("Base64 copied!");
+
+                    setTimeout(function () {
+
                         copyButton.innerHTML =
-                            '<i data-lucide="check" class="h-4 w-4"></i>';
+                            '<i data-lucide="copy" class="h-4 w-4"></i>';
 
-                        copyButton.classList.add(
+                        copyButton.classList.remove(
                             "bg-green-50",
                             "text-green-600"
                         );
 
                         lucide.createIcons();
 
-                        showToast("Base64 copied!");
+                    }, 1500);
 
-                        setTimeout(function () {
-                            copyButton.innerHTML =
-                                '<i data-lucide="copy" class="h-4 w-4"></i>';
-
-                            copyButton.classList.remove(
-                                "bg-green-50",
-                                "text-green-600"
-                            );
-
-                            lucide.createIcons();
-                        }, 1500);
-                    }).catch(function () {
-                        showToast("Failed to copy.");
-                    });
-                });
-
-                var deleteButton = document.createElement("button");
-
-                deleteButton.type = "button";
-                deleteButton.title = "Remove image";
-
-                deleteButton.className =
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600";
-
-                deleteButton.innerHTML =
-                    '<i data-lucide="trash-2" class="h-4 w-4"></i>';
-
-                deleteButton.addEventListener("click", function () {
-                    images = images.filter(function (image) {
-                        return image.id !== item.id;
-                    });
-
-                    render();
-                });
-
-                controls.appendChild(input);
-                controls.appendChild(copyButton);
-                controls.appendChild(deleteButton);
-
-                content.appendChild(metadata);
-                content.appendChild(controls);
-
-                row.appendChild(preview);
-                row.appendChild(content);
-
-                imageList.appendChild(row);
-            });
-
-            lucide.createIcons();
-        }
-
-        document.getElementById("copyAllBtn")
-            .addEventListener("click", function () {
-                var output = images.map(function (item) {
-                    return item.base64;
-                }).join("\n");
-
-                copyText(output).then(function () {
-                    showToast("All Base64 copied!");
                 }).catch(function () {
                     showToast("Failed to copy.");
                 });
             });
 
-        document.getElementById("exportBtn")
-            .addEventListener("click", function () {
-                var output = images.map(function (item) {
-                    return JSON.stringify(item.base64);
-                }).join(",\n");
+            // Delete
+            var deleteButton = document.createElement("button");
 
-                var content =
-                    "window.sliderAssets = [\n" +
-                    output +
-                    "\n];\n";
+            deleteButton.type = "button";
+            deleteButton.title = "Remove image";
 
-                var blob = new Blob([content], {
-                    type: "text/javascript"
+            deleteButton.className =
+                "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600";
+
+            deleteButton.innerHTML =
+                '<i data-lucide="trash-2" class="h-4 w-4"></i>';
+
+            deleteButton.addEventListener("click", function () {
+
+                images = images.filter(function (image) {
+                    return image.id !== item.id;
                 });
 
-                var url = URL.createObjectURL(blob);
-                var link = document.createElement("a");
-
-                link.href = url;
-                link.download = "slider-assets.js";
-                link.click();
-
-                setTimeout(function () {
-                    URL.revokeObjectURL(url);
-                }, 1000);
-
-                showToast("JavaScript exported!");
+                render();
             });
 
-        lucide.createIcons();
+            controls.appendChild(input);
+            controls.appendChild(copyButton);
+            controls.appendChild(deleteButton);
 
-    })();
-    </script>
+            content.appendChild(metadata);
+            content.appendChild(controls);
+
+            row.appendChild(preview);
+            row.appendChild(content);
+
+            imageList.appendChild(row);
+        });
+
+        // Summary
+        var summary = document.getElementById("summary");
+
+        summary.classList.toggle(
+            "hidden",
+            images.length === 0
+        );
+
+        document.getElementById("originalTotal").textContent =
+            formatSize(originalTotal);
+
+        document.getElementById("optimizedTotal").textContent =
+            formatSize(optimizedTotal);
+
+        var saved = originalTotal > 0
+            ? (1 - optimizedTotal / originalTotal) * 100
+            : 0;
+
+        document.getElementById("savedTotal").textContent =
+            saved.toFixed(1) + "%";
+
+        lucide.createIcons();
+    }
+
+    // Copy All
+    document.getElementById("copyAllBtn")
+        .addEventListener("click", function () {
+
+            var output = images.map(function (item) {
+                return item.base64;
+            }).join("\n");
+
+            copyText(output).then(function () {
+                showToast("All Base64 copied!");
+            }).catch(function () {
+                showToast("Failed to copy.");
+            });
+        });
+
+    // Export JS
+    document.getElementById("exportBtn")
+        .addEventListener("click", function () {
+
+            var output = images.map(function (item) {
+                return JSON.stringify(item.base64);
+            }).join(",\n");
+
+            var content =
+                "window.sliderAssets = [\n" +
+                output +
+                "\n];\n";
+
+            var blob = new Blob([content], {
+                type: "text/javascript"
+            });
+
+            var url = URL.createObjectURL(blob);
+            var link = document.createElement("a");
+
+            link.href = url;
+            link.download = "slider-assets.js";
+            link.click();
+
+            setTimeout(function () {
+                URL.revokeObjectURL(url);
+            }, 1000);
+
+            showToast("JavaScript exported!");
+        });
+
+    lucide.createIcons();
+
+})();
+</script>
 
 </body>
 </html>
