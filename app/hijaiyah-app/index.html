@@ -1,42 +1,1145 @@
-<!doctype html>
-<html lang="id" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Hijaiyah Ceria — Belajar Huruf Hijaiyah Anak TK</title>
-    <meta name="description" content="Aplikasi web mobile interaktif ramah anak TK (4–6 tahun) untuk belajar 29 huruf hijaiyah, harakat fathah, kasrah, dhammah, dan kombinasi tiga harakat dengan font Uthmanic Hafs." />
-    <meta property="og:title" content="Hijaiyah Ceria — Belajar Huruf Hijaiyah Anak TK" />
-    <meta property="og:description" content="Belajar mengenal 29 huruf hijaiyah, harakat fathah, kasrah, dhammah, dan latihan interaktif yang hangat dan ramah anak." />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#FDFBF6" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      rel="preload"
-      href="/assets/fonts/UthmanicHafs.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <script type="module" crossorigin src="/assets/index-CTk2bRlJ.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-CHVuujqK.css">
-  </head>
-  <body class="bg-cream text-charcoal font-sans antialiased selection:bg-eyebrow selection:text-plum">
-    <div id="app" class="min-h-screen flex flex-col">
-      <!-- App rendered by /src/js/app.js -->
-      <div class="min-h-screen flex items-center justify-center p-6">
-        <div class="text-center">
-          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-orange/15 flex items-center justify-center text-orange font-bold text-2xl font-arabic">
-            ا
-          </div>
-          <p class="text-sm font-semibold text-plum">Memuat Hijaiyah Ceria...</p>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Teman Hijaiyah — Belajar Huruf Hijaiyah</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans (UI) & Amiri (Arabic with accurate Harakat) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --warm-cream: #FDFBF6;
+      --white: #FFFFFF;
+      --deep-plum: #1E1B2E;
+      --plum-btn: #2A1E36;
+      --plum-hover: #1E1527;
+      --warm-charcoal: #4A4754;
+      --warm-border: #E2DFD7;
+      --orange: #F7941D;
+      --lemon-yellow: #FACC15;
+      --eyebrow-yellow: #FDE047;
+      --coral-pink: #F7A1A1;
+      --coral-red: #F45B69;
+      --sky-blue: #1CB0D8;
+      --success-bg: #ECFDF5;
+      --success-text: #065F46;
+      --success-border: #A7F3D0;
+      --error-bg: #FEF2F2;
+      --error-text: #991B1B;
+      --error-border: #FECACA;
+      --info-bg: #F0F9FF;
+      --info-text: #075985;
+      --info-border: #BAE6FD;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--warm-cream);
+      color: var(--warm-charcoal);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Arabic Typography — generous line-height prevents Fathah, Kasrah, Dhammah clipping */
+    .font-arabic {
+      font-family: 'Amiri', 'Traditional Arabic', serif;
+      line-height: 2.15;
+      font-feature-settings: "kern" 1, "liga" 1, "mark" 1, "mkmk" 1;
+      display: inline-block;
+    }
+
+    .heading-plum {
+      color: var(--deep-plum);
+    }
+
+    /* Surfaces & Cards */
+    .surface-card {
+      background: var(--white);
+      border: 1px solid var(--warm-border);
+      border-radius: 22px;
+      box-shadow: 0 4px 16px -4px rgba(30, 27, 46, 0.05);
+    }
+
+    .surface-card-sm {
+      background: var(--white);
+      border: 1px solid var(--warm-border);
+      border-radius: 16px;
+      box-shadow: 0 2px 8px -2px rgba(30, 27, 46, 0.04);
+    }
+
+    /* Signature Pill Primary Button */
+    .btn-primary {
+      background-color: var(--plum-btn);
+      color: #FFFFFF;
+      border-radius: 9999px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+      box-shadow: 0 6px 18px -6px rgba(42, 30, 54, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--plum-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0px) scale(0.98);
+    }
+
+    .btn-secondary {
+      background-color: var(--white);
+      color: var(--deep-plum);
+      border: 1px solid var(--warm-border);
+      border-radius: 9999px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #F7F4EC;
+      border-color: #D2CEC4;
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Focus visibility */
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2.5px solid var(--sky-blue);
+      outline-offset: 2px;
+    }
+
+    /* Eyebrow Pill */
+    .eyebrow-pill {
+      background-color: var(--eyebrow-yellow);
+      color: var(--deep-plum);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border-radius: 9999px;
+      padding: 5px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Decorative Hero Organic Shapes */
+    .hero-blob {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.7;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+
+    .animate-float-slow {
+      animation: gentleFloat 7s ease-in-out infinite;
+    }
+
+    .animate-float-alt {
+      animation: gentleFloat 9s ease-in-out infinite reverse;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-float-slow,
+      .animate-float-alt {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Bottom Navigation Safe Area */
+    .bottom-nav {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--warm-border);
+      box-shadow: 0 -6px 24px -10px rgba(30, 27, 46, 0.08);
+    }
+
+    .nav-item {
+      color: #7A7585;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item.active {
+      color: var(--deep-plum);
+    }
+
+    .nav-item.active .nav-icon-wrap {
+      background-color: #FFF3E0;
+      color: var(--orange);
+    }
+
+    /* Comparison Grid - STRICT RTL order: Base (right) -> Fathah -> Kasrah -> Dhammah (left) */
+    .compare-grid {
+      direction: rtl;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (min-width: 480px) {
+      .compare-grid {
+        gap: 10px;
+      }
+    }
+
+    /* Modal Transition */
+    .modal-backdrop {
+      background: rgba(30, 27, 46, 0.45);
+      backdrop-filter: blur(3px);
+    }
+
+    /* Scroll padding so bottom nav never overlaps content */
+    .main-shell {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body>
+  <!-- Centered Mobile-First App Container -->
+  <div class="mx-auto min-h-screen max-w-xl bg-[#FDFBF6] relative main-shell">
+    <!-- Top App Header -->
+    <header class="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-[#FDFBF6]/90 backdrop-blur-md border-b border-[#E2DFD7]/70">
+      <button type="button" onclick="navigate('beranda')" class="flex items-center gap-2.5 text-left" aria-label="Kembali ke Beranda Teman Hijaiyah">
+        <div class="w-9 h-9 rounded-2xl bg-[#2A1E36] text-white flex items-center justify-center shadow-sm">
+          <span class="font-arabic text-xl leading-none" dir="rtl">ا</span>
         </div>
+        <div>
+          <span class="block text-sm font-extrabold heading-plum leading-tight">Teman Hijaiyah</span>
+          <span class="block text-[11px] font-medium text-[#7A7585]">Belajar Huruf Hijaiyah</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 rounded-full bg-white border border-[#E2DFD7] px-3 py-1.5 text-xs font-bold heading-plum">
+        <i data-lucide="award" class="w-3.5 h-3.5 text-[#F7941D]"></i>
+        <span id="header-progress-text">0/29</span>
       </div>
+    </header>
+
+    <!-- Dynamic Page Container -->
+    <main id="app-content" class="px-4 pt-4"></main>
+  </div>
+
+  <!-- Fixed Bottom Navigation Bar (Centered inside max-w-xl shell) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
+    <div class="bottom-nav w-full max-w-xl grid grid-cols-4 px-2 pt-2 pointer-events-auto rounded-t-[24px]">
+      <button type="button" data-nav="beranda" onclick="navigate('beranda')" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl" aria-label="Beranda">
+        <span class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition-colors">
+          <i data-lucide="home" class="w-5 h-5"></i>
+        </span>
+        <span class="text-[11px] font-bold">Beranda</span>
+      </button>
+
+      <button type="button" data-nav="hijaiyah" onclick="navigate('hijaiyah')" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl" aria-label="Hijaiyah">
+        <span class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition-colors">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </span>
+        <span class="text-[11px] font-bold">Hijaiyah</span>
+      </button>
+
+      <button type="button" data-nav="harakat" onclick="navigate('harakat')" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl" aria-label="Harakat">
+        <span class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition-colors">
+          <i data-lucide="layers" class="w-5 h-5"></i>
+        </span>
+        <span class="text-[11px] font-bold">Harakat</span>
+      </button>
+
+      <button type="button" data-nav="latihan" onclick="navigate('latihan')" class="nav-item flex flex-col items-center justify-center py-1.5 rounded-2xl" aria-label="Latihan">
+        <span class="nav-icon-wrap w-10 h-7 rounded-full flex items-center justify-center mb-0.5 transition-colors">
+          <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+        </span>
+        <span class="text-[11px] font-bold">Latihan</span>
+      </button>
     </div>
-  </body>
+  </nav>
+
+  <!-- Focused Letter / Harakat Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="modal-panel" class="w-full max-w-md bg-white rounded-t-[28px] sm:rounded-[28px] border border-[#E2DFD7] p-5 pb-7 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- Toast Feedback Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-[#2A1E36] text-white text-xs font-bold shadow-lg items-center gap-2">
+    <i data-lucide="check" class="w-3.5 h-3.5 text-[#FDE047]"></i>
+    <span id="toast-text">Tersimpan</span>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CONFIGURATION & CENTRALIZED 29 HIJAIYAH DATA SOURCE
+       ========================================================================= */
+    const HARAKAT_MARKS = {
+      fathah: { key: 'fathah', label: 'Fathah', mark: '\u064E', desc: 'Tanda garis di atas huruf (bunyi a)' },
+      kasrah: { key: 'kasrah', label: 'Kasrah', mark: '\u0650', desc: 'Tanda garis di bawah huruf (bunyi i)' },
+      dhammah: { key: 'dhammah', label: 'Dhammah', mark: '\u064F', desc: 'Tanda melengkung di atas huruf (bunyi u)' }
+    };
+
+    const RAW_LETTERS = [
+      { order: 1, glyph: 'ا', name: 'Alif', readF: 'a', readK: 'i', readD: 'u', note: 'Huruf pertama hijaiyah. Cara membaca Alif dan bentuk berharakatnya mengikuti penjelasan guru atau materi belajar.' },
+      { order: 2, glyph: 'ب', name: 'Ba', readF: 'ba', readK: 'bi', readD: 'bu', note: 'Memiliki satu titik di bagian bawah huruf.' },
+      { order: 3, glyph: 'ت', name: 'Ta', readF: 'ta', readK: 'ti', readD: 'tu', note: 'Memiliki dua titik di bagian atas huruf.' },
+      { order: 4, glyph: 'ث', name: 'Tsa', readF: 'tsa', readK: 'tsi', readD: 'tsu', note: 'Memiliki tiga titik di bagian atas huruf.' },
+      { order: 5, glyph: 'ج', name: 'Jim', readF: 'ja', readK: 'ji', readD: 'ju', note: 'Memiliki satu titik di bagian tengah/bawah lengkungan.' },
+      { order: 6, glyph: 'ح', name: 'Ha', readF: 'ha', readK: 'hi', readD: 'hu', note: 'Berbentuk seperti Jim tetapi tanpa titik.' },
+      { order: 7, glyph: 'خ', name: 'Kha', readF: 'kha', readK: 'khi', readD: 'khu', note: 'Berbentuk seperti Jim dengan satu titik di atas.' },
+      { order: 8, glyph: 'د', name: 'Dal', readF: 'da', readK: 'di', readD: 'du', note: 'Huruf melengkung sederhana tanpa titik.' },
+      { order: 9, glyph: 'ذ', name: 'Dzal', readF: 'dza', readK: 'dzi', readD: 'dzu', note: 'Seperti Dal, tetapi memiliki satu titik di atas.' },
+      { order: 10, glyph: 'ر', name: 'Ra', readF: 'ra', readK: 'ri', readD: 'ru', note: 'Huruf melengkung memanjang ke bawah tanpa titik.' },
+      { order: 11, glyph: 'ز', name: 'Zai', readF: 'za', readK: 'zi', readD: 'zu', note: 'Seperti Ra, tetapi memiliki satu titik di atas.' },
+      { order: 12, glyph: 'س', name: 'Sin', readF: 'sa', readK: 'si', readD: 'su', note: 'Memiliki tiga gigi kecil tanpa titik.' },
+      { order: 13, glyph: 'ش', name: 'Syin', readF: 'sya', readK: 'syi', readD: 'syu', note: 'Seperti Sin, tetapi memiliki tiga titik di atas.' },
+      { order: 14, glyph: 'ص', name: 'Shad', readF: 'sha', readK: 'shi', readD: 'shu', note: 'Memiliki lengkungan oval tertutup tanpa titik.' },
+      { order: 15, glyph: 'ض', name: 'Dhad', readF: 'dha', readK: 'dhi', readD: 'dhu', note: 'Seperti Shad, tetapi memiliki satu titik di atas.' },
+      { order: 16, glyph: 'ط', name: 'Tha', readF: 'tha', readK: 'thi', readD: 'thu', note: 'Memiliki lengkungan dengan garis tegak tanpa titik.' },
+      { order: 17, glyph: 'ظ', name: 'Zha', readF: 'zha', readK: 'zhi', readD: 'zhu', note: 'Seperti Tha, tetapi memiliki satu titik di atas.' },
+      { order: 18, glyph: 'ع', name: "'Ain", readF: "'a", readK: "'i", readD: "'u", note: 'Terdiri dari lengkungan kecil di atas dan besar di bawah.' },
+      { order: 19, glyph: 'غ', name: 'Ghain', readF: 'gha', readK: 'ghi', readD: 'ghu', note: "Seperti 'Ain, tetapi memiliki satu titik di atas." },
+      { order: 20, glyph: 'ف', name: 'Fa', readF: 'fa', readK: 'fi', readD: 'fu', note: 'Memiliki kepala bulat dengan satu titik di atas.' },
+      { order: 21, glyph: 'ق', name: 'Qaf', readF: 'qa', readK: 'qi', readD: 'qu', note: 'Seperti Fa dengan lengkungan lebih dalam dan dua titik di atas.' },
+      { order: 22, glyph: 'ك', name: 'Kaf', readF: 'ka', readK: 'ki', readD: 'ku', note: 'Memiliki bentuk siku tegak yang khas.' },
+      { order: 23, glyph: 'ل', name: 'Lam', readF: 'la', readK: 'li', readD: 'lu', note: 'Memiliki garis tegak panjang dan lengkungan bawah.' },
+      { order: 24, glyph: 'م', name: 'Mim', readF: 'ma', readK: 'mi', readD: 'mu', note: 'Memiliki kepala bulat kecil dengan ekor ke bawah.' },
+      { order: 25, glyph: 'ن', name: 'Nun', readF: 'na', readK: 'ni', readD: 'nu', note: 'Berbentuk mangkuk dengan satu titik di tengah atas.' },
+      { order: 26, glyph: 'و', name: 'Wau', readF: 'wa', readK: 'wi', readD: 'wu', note: 'Memiliki kepala bulat dan ekor melengkung ke bawah.' },
+      { order: 27, glyph: '\u0647', name: 'Ha', readF: 'ha', readK: 'hi', readD: 'hu', note: 'Huruf Ha bulat (Haa simpul), berbeda dengan Ha tipis tanpa titik.' },
+      { order: 28, glyph: 'لا', name: 'Lam Alif', readF: 'la', readK: 'li', readD: 'lu', note: 'Gabungan bentuk huruf Lam dan Alif. Ikuti panduan guru saat membacanya bersama harakat.' },
+      { order: 29, glyph: 'ي', name: 'Ya', readF: 'ya', readK: 'yi', readD: 'yu', note: 'Huruf terakhir dengan dua titik di bagian bawah.' }
+    ];
+
+    // Dynamically enrich each entry with Unicode-combined harakat forms
+    const HIJAIYAH_DATA = RAW_LETTERS.map((item) => ({
+      ...item,
+      fathah: item.glyph + HARAKAT_MARKS.fathah.mark,
+      kasrah: item.glyph + HARAKAT_MARKS.kasrah.mark,
+      dhammah: item.glyph + HARAKAT_MARKS.dhammah.mark
+    }));
+
+    /* =========================================================================
+       2. SAFE LOCALSTORAGE HELPER
+       ========================================================================= */
+    const STORAGE_KEY = 'teman_hijaiyah_progress_v1';
+
+    const defaultProgress = {
+      learnedOrders: [],
+      exploredHarakat: [],
+      lastQuizScore: null,
+      lastQuizDate: null
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultProgress };
+        const parsed = JSON.parse(raw);
+        return {
+          learnedOrders: Array.isArray(parsed.learnedOrders) ? parsed.learnedOrders : [],
+          exploredHarakat: Array.isArray(parsed.exploredHarakat) ? parsed.exploredHarakat : [],
+          lastQuizScore: typeof parsed.lastQuizScore === 'number' ? parsed.lastQuizScore : null,
+          lastQuizDate: parsed.lastQuizDate || null
+        };
+      } catch (err) {
+        console.warn('localStorage tidak dapat dibaca:', err);
+        return { ...defaultProgress };
+      }
+    }
+
+    function saveProgress(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (err) {
+        console.warn('localStorage tidak dapat disimpan:', err);
+      }
+    }
+
+    /* =========================================================================
+       3. APP STATE
+       ========================================================================= */
+    const state = {
+      currentTab: 'beranda',
+      harakatTab: 'fathah', // 'fathah' | 'kasrah' | 'dhammah' | 'bandingkan'
+      searchQuery: '',
+      compareSearchQuery: '',
+      progress: loadProgress(),
+      quiz: null
+    };
+
+    /* =========================================================================
+       4. UTILITIES (Toast, Icons, Modal, Progress Pill)
+       ========================================================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      if (!toast || !toastText) return;
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function updateHeaderBadge() {
+      const el = document.getElementById('header-progress-text');
+      if (el) {
+        el.textContent = `${state.progress.learnedOrders.length}/29`;
+      }
+    }
+
+    function updateNavActive() {
+      document.querySelectorAll('[data-nav]').forEach((btn) => {
+        const isActive = btn.getAttribute('data-nav') === state.currentTab;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-current', isActive ? 'page' : 'false');
+      });
+    }
+
+    function renderProgressPill() {
+      const learnedCount = state.progress.learnedOrders.length;
+      const pct = Math.round((learnedCount / 29) * 100);
+      return `
+        <div class="inline-flex items-center gap-2 rounded-full bg-white border border-[#E2DFD7] px-3 py-1.5 shadow-sm">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-[#065F46]"></i>
+          <span class="text-xs font-extrabold heading-plum">${learnedCount}/29 Sudah belajar</span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">${pct}%</span>
+        </div>
+      `;
+    }
+
+    function navigate(tab, subTab) {
+      state.currentTab = tab;
+      if (tab === 'harakat' && subTab) {
+        state.harakatTab = subTab;
+        if (subTab !== 'bandingkan' && !state.progress.exploredHarakat.includes(subTab)) {
+          state.progress.exploredHarakat.push(subTab);
+          saveProgress(state.progress);
+        }
+      }
+      if (tab === 'latihan' && !state.quiz) {
+        startNewQuiz();
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('detail-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('detail-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'detail-modal') {
+        closeModal();
+      }
+    });
+
+    function handleHijaiyahSearch(val) {
+      state.searchQuery = val;
+      const grid = document.getElementById('hijaiyah-grid');
+      if (grid) {
+        grid.innerHTML = buildHijaiyahCardsHtml();
+        refreshIcons();
+      }
+    }
+
+    function handleCompareSearch(val) {
+      state.compareSearchQuery = val;
+      const list = document.getElementById('compare-list');
+      if (list) {
+        list.innerHTML = buildComparisonRowsHtml();
+        refreshIcons();
+      }
+    }
+
+    /* =========================================================================
+       5. RENDER FUNCTIONS
+       ========================================================================= */
+    function render() {
+      updateHeaderBadge();
+      updateNavActive();
+      const container = document.getElementById('app-content');
+
+      switch (state.currentTab) {
+        case 'beranda':
+          container.innerHTML = renderBeranda();
+          break;
+        case 'hijaiyah':
+          container.innerHTML = renderHijaiyah();
+          break;
+        case 'harakat':
+          container.innerHTML = renderHarakat();
+          break;
+        case 'latihan':
+          container.innerHTML = renderLatihan();
+          break;
+        default:
+          container.innerHTML = renderBeranda();
+      }
+      refreshIcons();
+    }
+
+    /* ---------------- BERANDA ---------------- */
+    function renderBeranda() {
+      const learnedCount = state.progress.learnedOrders.length;
+      const pct = Math.round((learnedCount / 29) * 100);
+      const harakatCount = state.progress.exploredHarakat.length;
+      const lastScore = state.progress.lastQuizScore !== null ? `${state.progress.lastQuizScore}/10` : 'Belum ada';
+
+      return `
+        <!-- Hero Section with Subtle Organic Decorative Shapes -->
+        <section class="relative overflow-hidden surface-card p-6 mb-6">
+          <div class="hero-blob animate-float-slow w-28 h-28 bg-[#FDE047]/60 -top-8 -right-8"></div>
+          <div class="hero-blob animate-float-alt w-20 h-20 bg-[#F7A1A1]/45 bottom-2 -left-6"></div>
+          <div class="hero-blob w-10 h-10 bg-[#1CB0D8]/25 top-10 right-14"></div>
+
+          <div class="relative z-10">
+            <span class="eyebrow-pill mb-3">
+              <i data-lucide="sparkles" class="w-3 h-3"></i>
+              BELAJAR MENYENANGKAN
+            </span>
+
+            <h1 class="text-[28px] sm:text-[32px] font-extrabold heading-plum leading-[1.15] mb-3">
+              Kenali Huruf <span class="text-[#F7941D]">Hijaiyah</span> dengan Ceria
+            </h1>
+
+            <p class="text-sm sm:text-[15px] text-[#4A4754] leading-relaxed mb-5 max-w-md">
+              Belajar 29 huruf hijaiyah dengan susunan kanan ke kiri (RTL), mengenal harakat Fathah, Kasrah, dan Dhammah, lalu uji pemahaman lewat kuis singkat.
+            </p>
+
+            <button type="button" onclick="navigate('hijaiyah')" class="btn-primary pl-6 pr-2.5 py-2.5 text-sm">
+              <span>Mulai Belajar</span>
+              <span class="w-8 h-8 rounded-full bg-[#F7941D] text-white flex items-center justify-center">
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Compact Learning Progress Card -->
+        <section class="surface-card p-4 mb-6">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-[#FFF3E0] text-[#F7941D] flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </span>
+              <h2 class="text-base font-extrabold heading-plum">Progres Belajarmu</h2>
+            </div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-[#F0F9FF] text-[#075985] border border-[#BAE6FD]">
+              ${pct}%
+            </span>
+          </div>
+
+          <div class="w-full h-3 bg-[#F2EFE7] rounded-full overflow-hidden mb-3">
+            <div class="h-full bg-[#F7941D] rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-2xl bg-[#FDFBF6] border border-[#E2DFD7] py-2.5 px-2">
+              <div class="text-base font-extrabold heading-plum">${learnedCount}/29</div>
+              <div class="text-[11px] font-medium text-[#4A4754]">Huruf</div>
+            </div>
+            <div class="rounded-2xl bg-[#FDFBF6] border border-[#E2DFD7] py-2.5 px-2">
+              <div class="text-base font-extrabold heading-plum">${harakatCount}/3</div>
+              <div class="text-[11px] font-medium text-[#4A4754]">Harakat</div>
+            </div>
+            <div class="rounded-2xl bg-[#FDFBF6] border border-[#E2DFD7] py-2.5 px-2">
+              <div class="text-base font-extrabold heading-plum">${lastScore}</div>
+              <div class="text-[11px] font-medium text-[#4A4754]">Kuis Terakhir</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Access Categories -->
+        <section>
+          <h2 class="text-lg font-extrabold heading-plum mb-3">Pilih Materi</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" onclick="navigate('hijaiyah')" class="surface-card-sm p-4 text-left flex items-start gap-3.5 hover:border-[#F7941D] transition-colors">
+              <div class="w-12 h-12 rounded-2xl bg-[#FFF3E0] text-[#F7941D] flex items-center justify-center shrink-0">
+                <span class="font-arabic text-2xl leading-none" dir="rtl">ب</span>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold heading-plum mb-0.5">Huruf Hijaiyah</h3>
+                <p class="text-xs text-[#4A4754] leading-snug">Susunan RTL 29 huruf dari Alif di kanan hingga Ya.</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="navigate('harakat', 'fathah')" class="surface-card-sm p-4 text-left flex items-start gap-3.5 hover:border-[#1CB0D8] transition-colors">
+              <div class="w-12 h-12 rounded-2xl bg-[#E0F2FE] text-[#1CB0D8] flex items-center justify-center shrink-0">
+                <span class="font-arabic text-2xl leading-none" dir="rtl">بَ</span>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold heading-plum mb-0.5">Materi Harakat</h3>
+                <p class="text-xs text-[#4A4754] leading-snug">Pelajari tanda baca Fathah, Kasrah, dan Dhammah.</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="navigate('harakat', 'bandingkan')" class="surface-card-sm p-4 text-left flex items-start gap-3.5 hover:border-[#F45B69] transition-colors">
+              <div class="w-12 h-12 rounded-2xl bg-[#FFE4E6] text-[#F45B69] flex items-center justify-center shrink-0">
+                <i data-lucide="columns-3" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold heading-plum mb-0.5">Perbandingan Harakat</h3>
+                <p class="text-xs text-[#4A4754] leading-snug">Bandingkan nama huruf dan bunyi a, i, u dari kanan ke kiri.</p>
+              </div>
+            </button>
+
+            <button type="button" onclick="navigate('latihan')" class="surface-card-sm p-4 text-left flex items-start gap-3.5 hover:border-[#2A1E36] transition-colors">
+              <div class="w-12 h-12 rounded-2xl bg-[#F3E8FF] text-[#2A1E36] flex items-center justify-center shrink-0">
+                <i data-lucide="help-circle" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-extrabold heading-plum mb-0.5">Latihan Kuis</h3>
+                <p class="text-xs text-[#4A4754] leading-snug">10 soal pilihan ganda seru untuk menguji ingatanmu.</p>
+              </div>
+            </button>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ---------------- HIJAIYAH (29 LETTERS, RTL FLOW) ---------------- */
+    function buildHijaiyahCardsHtml() {
+      const learnedSet = new Set(state.progress.learnedOrders);
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = q
+        ? HIJAIYAH_DATA.filter((item) => item.name.toLowerCase().includes(q) || String(item.order) === q)
+        : HIJAIYAH_DATA;
+
+      if (filtered.length === 0) {
+        return `
+          <div class="col-span-full surface-card-sm p-6 text-center" dir="ltr">
+            <p class="text-sm font-bold heading-plum mb-1">Huruf tidak ditemukan</p>
+            <p class="text-xs text-[#4A4754]">Coba cari dengan nama lain seperti "Alif", "Ba", atau "Mim".</p>
+          </div>
+        `;
+      }
+
+      return filtered.map((item) => {
+        const isLearned = learnedSet.has(item.order);
+        return `
+          <button type="button" onclick="openLetterDetail(${item.order})" dir="ltr"
+            class="surface-card-sm p-3 min-h-[126px] flex flex-col items-center justify-between gap-1.5 text-center relative hover:border-[#F7941D] transition-all active:scale-[0.98]"
+            aria-label="Buka huruf ${item.name}">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[11px] font-extrabold text-[#7A7585]">${item.order}</span>
+              ${isLearned
+                ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]">
+                     <i data-lucide="check" class="w-2.5 h-2.5"></i>Sudah
+                   </span>`
+                : `<span class="w-2 h-2 rounded-full bg-[#E2DFD7]" aria-hidden="true"></span>`
+              }
+            </div>
+            <div class="py-1.5 flex items-center justify-center">
+              <span class="font-arabic text-4xl sm:text-[42px] heading-plum" dir="rtl">${item.glyph}</span>
+            </div>
+            <div class="text-xs font-extrabold heading-plum leading-tight">${item.name}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHijaiyah() {
+      return `
+        <div class="mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="eyebrow-pill">MATERI DASAR · RTL</span>
+            ${renderProgressPill()}
+          </div>
+          <h1 class="text-2xl font-extrabold heading-plum">29 Huruf Hijaiyah</h1>
+          <p class="text-sm text-[#4A4754] mt-1">Tersusun dari kanan ke kiri (Alif di kanan). Ketuk huruf untuk melihat detailnya.</p>
+        </div>
+
+        <!-- Subtle Search Bar -->
+        <div class="relative mb-4">
+          <i data-lucide="search" class="w-4 h-4 text-[#7A7585] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input type="text" value="${state.searchQuery.replace(/"/g, '&quot;')}" oninput="handleHijaiyahSearch(this.value)"
+            placeholder="Cari huruf (misal: Ba, Jim, Nun)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#E2DFD7] text-sm font-medium heading-plum placeholder:text-[#9A95A5]" />
+        </div>
+
+        <!-- RTL 29-letter grid -->
+        <div id="hijaiyah-grid" dir="rtl" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          ${buildHijaiyahCardsHtml()}
+        </div>
+      `;
+    }
+
+    function openLetterDetail(order, harakatKey = null) {
+      const idx = HIJAIYAH_DATA.findIndex((x) => x.order === order);
+      if (idx === -1) return;
+      const item = HIJAIYAH_DATA[idx];
+      const isLearned = state.progress.learnedOrders.includes(item.order);
+      const prevOrder = idx > 0 ? HIJAIYAH_DATA[idx - 1].order : null;
+      const nextOrder = idx < HIJAIYAH_DATA.length - 1 ? HIJAIYAH_DATA[idx + 1].order : null;
+
+      const displayGlyph = harakatKey ? item[harakatKey] : item.glyph;
+      const readingText =
+        harakatKey === 'fathah' ? item.readF :
+        harakatKey === 'kasrah' ? item.readK :
+        harakatKey === 'dhammah' ? item.readD :
+        item.name;
+      const badgeLabel = harakatKey ? HARAKAT_MARKS[harakatKey].label : 'Huruf Dasar';
+
+      const panel = document.getElementById('modal-panel');
+      panel.innerHTML = `
+        <div class="flex items-center justify-between mb-4">
+          <span class="inline-flex items-center gap-1.5 text-xs font-extrabold px-3 py-1 rounded-full bg-[#FDE047] text-[#1E1B2E]">
+            #${item.order} · ${badgeLabel}
+          </span>
+          <button type="button" onclick="closeModal()" class="w-9 h-9 rounded-full bg-[#FDFBF6] border border-[#E2DFD7] flex items-center justify-center heading-plum" aria-label="Tutup">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Hero Glyph with generous breathing room -->
+        <div class="rounded-[24px] bg-[#FDFBF6] border border-[#E2DFD7] py-7 px-4 text-center mb-4 flex flex-col items-center justify-center gap-2">
+          <div class="py-3 px-2 flex items-center justify-center">
+            <span class="font-arabic text-7xl sm:text-8xl heading-plum" dir="rtl">${displayGlyph}</span>
+          </div>
+          <h2 id="modal-title" class="text-2xl font-extrabold heading-plum">${item.name}${harakatKey ? ` <span class="text-[#F7941D]">(${readingText})</span>` : ''}</h2>
+          ${harakatKey ? `<p class="text-xs font-semibold text-[#4A4754]">${HARAKAT_MARKS[harakatKey].desc}</p>` : ''}
+        </div>
+
+        <!-- Learning Note -->
+        <div class="rounded-2xl bg-[#F0F9FF] border border-[#BAE6FD] p-3.5 mb-5 flex gap-2.5 items-start">
+          <i data-lucide="info" class="w-4 h-4 text-[#075985] shrink-0 mt-0.5"></i>
+          <p class="text-xs text-[#075985] leading-relaxed">${item.note}</p>
+        </div>
+
+        <!-- Mark Learned Button -->
+        <button type="button" onclick="toggleLearned(${item.order}, ${harakatKey ? `'${harakatKey}'` : 'null'})"
+          class="w-full py-3 px-4 rounded-full font-bold text-sm flex items-center justify-center gap-2 mb-4 transition-colors ${isLearned ? 'bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]' : 'btn-primary'}">
+          <i data-lucide="${isLearned ? 'check-circle-2' : 'bookmark-check'}" class="w-4 h-4"></i>
+          <span>${isLearned ? 'Sudah Dipelajari' : 'Tandai Sudah Belajar'}</span>
+        </button>
+
+        <!-- Prev / Next Navigation -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" ${prevOrder ? `onclick="openLetterDetail(${prevOrder}, ${harakatKey ? `'${harakatKey}'` : 'null'})"` : 'disabled'} class="btn-secondary py-2.5 text-xs">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>Sebelumnya</span>
+          </button>
+          <button type="button" ${nextOrder ? `onclick="openLetterDetail(${nextOrder}, ${harakatKey ? `'${harakatKey}'` : 'null'})"` : 'disabled'} class="btn-secondary py-2.5 text-xs">
+            <span>Berikutnya</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `;
+
+      const modal = document.getElementById('detail-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      refreshIcons();
+    }
+
+    function toggleLearned(order, harakatKey = null) {
+      const idx = state.progress.learnedOrders.indexOf(order);
+      if (idx === -1) {
+        state.progress.learnedOrders.push(order);
+        showToast('Huruf ditandai sudah belajar');
+      } else {
+        state.progress.learnedOrders.splice(idx, 1);
+        showToast('Status belajar diperbarui');
+      }
+      saveProgress(state.progress);
+      updateHeaderBadge();
+      openLetterDetail(order, harakatKey);
+      if (state.currentTab === 'hijaiyah' || state.currentTab === 'harakat') {
+        document.getElementById('app-content').innerHTML =
+          state.currentTab === 'hijaiyah' ? renderHijaiyah() : renderHarakat();
+        refreshIcons();
+      }
+    }
+
+    /* ---------------- HARAKAT & PERBANDINGAN (RTL) ---------------- */
+    function renderHarakat() {
+      const tabs = [
+        { key: 'fathah', label: 'Fathah' },
+        { key: 'kasrah', label: 'Kasrah' },
+        { key: 'dhammah', label: 'Dhammah' },
+        { key: 'bandingkan', label: 'Bandingkan' }
+      ];
+
+      const tabsHtml = tabs.map((t) => {
+        const active = state.harakatTab === t.key;
+        return `
+          <button type="button" onclick="navigate('harakat', '${t.key}')"
+            class="py-2 px-2 rounded-full text-xs font-bold transition-all ${active ? 'bg-[#2A1E36] text-white shadow-sm' : 'text-[#4A4754] hover:bg-[#F2EFE7]'}">
+            ${t.label}
+          </button>
+        `;
+      }).join('');
+
+      let contentHtml = '';
+      if (state.harakatTab === 'bandingkan') {
+        contentHtml = renderComparisonView();
+      } else {
+        const meta = HARAKAT_MARKS[state.harakatTab];
+        const cards = HIJAIYAH_DATA.map((item) => {
+          const reading =
+            meta.key === 'fathah' ? item.readF :
+            meta.key === 'kasrah' ? item.readK : item.readD;
+          return `
+            <button type="button" onclick="openLetterDetail(${item.order}, '${meta.key}')" dir="ltr"
+              class="surface-card-sm p-3 min-h-[130px] flex flex-col items-center justify-between gap-1.5 text-center hover:border-[#1CB0D8] transition-colors">
+              <span class="self-start text-[10px] font-extrabold text-[#7A7585]">${item.order}</span>
+              <div class="py-1.5 flex items-center justify-center">
+                <span class="font-arabic text-4xl sm:text-[42px] heading-plum" dir="rtl">${item[meta.key]}</span>
+              </div>
+              <div class="text-xs font-extrabold heading-plum leading-tight">${reading}</div>
+            </button>
+          `;
+        }).join('');
+
+        contentHtml = `
+          <div class="surface-card-sm p-3.5 mb-4 flex items-center gap-3 bg-[#F0F9FF] border-[#BAE6FD]">
+            <div class="w-12 h-12 rounded-2xl bg-white text-[#1CB0D8] border border-[#BAE6FD] flex items-center justify-center shrink-0">
+              <span class="font-arabic text-3xl leading-none" dir="rtl">ب${meta.mark}</span>
+            </div>
+            <div>
+              <h2 class="text-sm font-extrabold text-[#075985]">Harakat ${meta.label}</h2>
+              <p class="text-xs text-[#075985]/90">${meta.desc}. Susunan kanan ke kiri (RTL).</p>
+            </div>
+          </div>
+
+          <div dir="rtl" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3">
+            ${cards}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="mb-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <span class="eyebrow-pill">TANDA BACA · RTL</span>
+            ${renderProgressPill()}
+          </div>
+          <h1 class="text-2xl font-extrabold heading-plum">Materi Harakat</h1>
+          <p class="text-sm text-[#4A4754] mt-1">Pilih satu harakat atau bandingkan keempat bentuk huruf dari kanan ke kiri.</p>
+        </div>
+
+        <!-- Sub-Tab Selector -->
+        <div class="grid grid-cols-4 gap-1 p-1.5 rounded-full bg-white border border-[#E2DFD7] mb-5">
+          ${tabsHtml}
+        </div>
+
+        ${contentHtml}
+      `;
+    }
+
+    function buildComparisonRowsHtml() {
+      const q = state.compareSearchQuery.trim().toLowerCase();
+      const filtered = q
+        ? HIJAIYAH_DATA.filter((item) => item.name.toLowerCase().includes(q) || String(item.order) === q)
+        : HIJAIYAH_DATA;
+
+      if (filtered.length === 0) {
+        return `
+          <div class="surface-card-sm p-6 text-center">
+            <p class="text-sm font-bold heading-plum mb-1">Huruf tidak ditemukan</p>
+            <p class="text-xs text-[#4A4754]">Coba cari dengan nama lain seperti "Alif", "Ba", atau "Ta".</p>
+          </div>
+        `;
+      }
+
+      return filtered.map((item) => `
+        <div class="surface-card-sm p-3 sm:p-4">
+          <div class="flex items-center justify-between mb-2.5 pb-2 border-b border-[#F2EFE7]">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#FDFBF6] border border-[#E2DFD7] text-[11px] font-extrabold heading-plum flex items-center justify-center">${item.order}</span>
+              <span class="text-sm font-extrabold heading-plum">${item.name}</span>
+            </div>
+            ${item.order === 1 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FDE047] text-[#1E1B2E]">Ikuti guru</span>` : ''}
+          </div>
+
+          <!-- STRICT RTL 4-COLUMN ORDER: Base (right) -> Fathah -> Kasrah -> Dhammah (left) -->
+          <div class="compare-grid" dir="rtl">
+            <div class="rounded-xl bg-[#FDFBF6] border border-[#E2DFD7] py-2.5 px-1 text-center flex flex-col items-center justify-between gap-1.5 min-h-[104px]">
+              <div class="py-1 flex items-center justify-center">
+                <span class="font-arabic text-3xl sm:text-4xl heading-plum" dir="rtl">${item.glyph}</span>
+              </div>
+              <span dir="ltr" class="text-[11px] font-extrabold text-[#1E1B2E] leading-tight">${item.name}</span>
+            </div>
+
+            <div class="rounded-xl bg-[#FFF8F0] border border-[#FCD9B6] py-2.5 px-1 text-center flex flex-col items-center justify-between gap-1.5 min-h-[104px]">
+              <div class="py-1 flex items-center justify-center">
+                <span class="font-arabic text-3xl sm:text-4xl heading-plum" dir="rtl">${item.fathah}</span>
+              </div>
+              <span dir="ltr" class="text-[11px] font-extrabold text-[#9A3412] leading-tight">${item.readF}</span>
+            </div>
+
+            <div class="rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] py-2.5 px-1 text-center flex flex-col items-center justify-between gap-1.5 min-h-[104px]">
+              <div class="py-1 flex items-center justify-center">
+                <span class="font-arabic text-3xl sm:text-4xl heading-plum" dir="rtl">${item.kasrah}</span>
+              </div>
+              <span dir="ltr" class="text-[11px] font-extrabold text-[#075985] leading-tight">${item.readK}</span>
+            </div>
+
+            <div class="rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] py-2.5 px-1 text-center flex flex-col items-center justify-between gap-1.5 min-h-[104px]">
+              <div class="py-1 flex items-center justify-center">
+                <span class="font-arabic text-3xl sm:text-4xl heading-plum" dir="rtl">${item.dhammah}</span>
+              </div>
+              <span dir="ltr" class="text-[11px] font-extrabold text-[#5B21B6] leading-tight">${item.readD}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderComparisonView() {
+      return `
+        <div class="rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] p-3.5 mb-4 flex gap-2.5 items-start">
+          <i data-lucide="info" class="w-4 h-4 text-[#92400E] shrink-0 mt-0.5"></i>
+          <p class="text-xs text-[#92400E] leading-relaxed">
+            Urutan dari <strong>kanan ke kiri (RTL)</strong>: <strong>Huruf dasar</strong> (nama) → <strong>Fathah</strong> (a) → <strong>Kasrah</strong> (i) → <strong>Dhammah</strong> (u).
+          </p>
+        </div>
+
+        <!-- Subtle Search Bar -->
+        <div class="relative mb-4">
+          <i data-lucide="search" class="w-4 h-4 text-[#7A7585] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input type="text" value="${state.compareSearchQuery.replace(/"/g, '&quot;')}" oninput="handleCompareSearch(this.value)"
+            placeholder="Cari perbandingan huruf (misal: Alif, Ba, Ta)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-[#E2DFD7] text-sm font-medium heading-plum placeholder:text-[#9A95A5]" />
+        </div>
+
+        <div id="compare-list" class="flex flex-col gap-3">
+          ${buildComparisonRowsHtml()}
+        </div>
+      `;
+    }
+
+    /* ---------------- LATIHAN / KUIS (10 SOAL) ---------------- */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startNewQuiz() {
+      const pool = shuffleArray(HIJAIYAH_DATA).slice(0, 10);
+      const questions = pool.map((letter, idx) => {
+        const isHarakatQuestion = idx % 2 === 1;
+        const hKeys = ['fathah', 'kasrah', 'dhammah'];
+        const hKey = hKeys[idx % 3];
+
+        const distractors = shuffleArray(HIJAIYAH_DATA.filter((l) => l.order !== letter.order)).slice(0, 3);
+        const options = shuffleArray([letter, ...distractors]);
+
+        return {
+          promptType: isHarakatQuestion ? 'harakat' : 'base',
+          harakatKey: isHarakatQuestion ? hKey : null,
+          targetGlyph: isHarakatQuestion ? letter[hKey] : letter.glyph,
+          questionText: isHarakatQuestion
+            ? `Huruf apakah ini yang diberi harakat ${HARAKAT_MARKS[hKey].label}?`
+            : 'Huruf hijaiyah apakah ini?',
+          correctOrder: letter.order,
+          correctName: letter.name,
+          options: options.map((opt) => ({ order: opt.order, name: opt.name }))
+        };
+      });
+
+      state.quiz = {
+        questions,
+        currentIndex: 0,
+        score: 0,
+        selectedOrder: null,
+        finished: false
+      };
+    }
+
+    function answerQuestion(selectedOrder) {
+      if (!state.quiz || state.quiz.selectedOrder !== null) return;
+      const q = state.quiz.questions[state.quiz.currentIndex];
+      state.quiz.selectedOrder = selectedOrder;
+      if (selectedOrder === q.correctOrder) {
+        state.quiz.score += 1;
+      }
+      render();
+    }
+
+    function nextQuestion() {
+      if (!state.quiz) return;
+      if (state.quiz.currentIndex + 1 >= state.quiz.questions.length) {
+        state.quiz.finished = true;
+        state.progress.lastQuizScore = state.quiz.score;
+        state.progress.lastQuizDate = new Date().toISOString();
+        saveProgress(state.progress);
+      } else {
+        state.quiz.currentIndex += 1;
+        state.quiz.selectedOrder = null;
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function restartQuiz() {
+      startNewQuiz();
+      render();
+    }
+
+    function renderLatihan() {
+      if (!state.quiz) startNewQuiz();
+      const quiz = state.quiz;
+
+      if (quiz.finished) {
+        const message =
+          quiz.score >= 9 ? 'Hebat sekali! Kamu mengenal huruf hijaiyah dengan sangat baik.' :
+          quiz.score >= 6 ? 'Bagus! Terus berlatih agar semakin lancar.' :
+          'Semangat terus! Coba ulangi materi huruf lalu main kuis lagi ya.';
+
+        return `
+          <section class="surface-card p-6 text-center mt-2">
+            <div class="w-16 h-16 rounded-full bg-[#FDE047] text-[#1E1B2E] flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="trophy" class="w-8 h-8"></i>
+            </div>
+            <span class="eyebrow-pill mb-2">LATIHAN SELESAI</span>
+            <h1 class="text-2xl font-extrabold heading-plum mt-1">Skor Kamu</h1>
+            <div class="text-5xl font-extrabold text-[#F7941D] my-3">${quiz.score}<span class="text-2xl text-[#7A7585]">/10</span></div>
+            <p class="text-sm text-[#4A4754] leading-relaxed mb-6">${message}</p>
+
+            <div class="flex flex-col gap-2.5">
+              <button type="button" onclick="restartQuiz()" class="btn-primary py-3 px-6 text-sm w-full">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Ulangi Latihan</span>
+              </button>
+              <button type="button" onclick="navigate('beranda')" class="btn-secondary py-3 px-6 text-sm w-full">
+                <span>Kembali ke Beranda</span>
+              </button>
+            </div>
+          </section>
+        `;
+      }
+
+      const q = quiz.questions[quiz.currentIndex];
+      const qNum = quiz.currentIndex + 1;
+      const pct = Math.round((qNum / 10) * 100);
+      const answered = quiz.selectedOrder !== null;
+      const isCorrect = quiz.selectedOrder === q.correctOrder;
+
+      const optionsHtml = q.options.map((opt) => {
+        let styleClasses = 'bg-white border-[#E2DFD7] heading-plum hover:border-[#F7941D]';
+        let badgeHtml = '';
+
+        if (answered) {
+          if (opt.order === q.correctOrder) {
+            styleClasses = 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-bold"><i data-lucide="check" class="w-3.5 h-3.5"></i>Benar</span>`;
+          } else if (opt.order === quiz.selectedOrder) {
+            styleClasses = 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]';
+            badgeHtml = `<span class="inline-flex items-center gap-1 text-[11px] font-bold"><i data-lucide="x" class="w-3.5 h-3.5"></i>Salah</span>`;
+          } else {
+            styleClasses = 'bg-[#FDFBF6] border-[#E2DFD7] text-[#7A7585] opacity-70';
+          }
+        }
+
+        return `
+          <button type="button" ${answered ? 'disabled' : `onclick="answerQuestion(${opt.order})"`}
+            class="w-full py-3.5 px-4 rounded-2xl border-2 font-bold text-sm flex items-center justify-between transition-all ${styleClasses}">
+            <span>${opt.name}</span>
+            ${badgeHtml}
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="mb-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="eyebrow-pill">PERTANYAAN ${qNum} DARI 10</span>
+            <span class="text-xs font-extrabold heading-plum">Skor: ${quiz.score}</span>
+          </div>
+          <div class="w-full h-2.5 bg-[#E2DFD7]/60 rounded-full overflow-hidden">
+            <div class="h-full bg-[#F7941D] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+          </div>
+        </div>
+
+        <section class="surface-card p-5 mb-4">
+          <p class="text-sm font-bold text-[#4A4754] text-center mb-2">${q.questionText}</p>
+          <div class="rounded-[22px] bg-[#FDFBF6] border border-[#E2DFD7] py-6 px-4 text-center mb-5 flex items-center justify-center">
+            <span class="font-arabic text-7xl heading-plum" dir="rtl">${q.targetGlyph}</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            ${optionsHtml}
+          </div>
+
+          ${answered ? `
+            <div class="mt-4 rounded-2xl p-3.5 border flex items-start gap-2.5 ${isCorrect ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]' : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'}">
+              <i data-lucide="${isCorrect ? 'check-circle-2' : 'alert-circle'}" class="w-5 h-5 shrink-0 mt-0.5"></i>
+              <div class="text-xs leading-relaxed">
+                <strong class="block font-extrabold mb-0.5">${isCorrect ? 'Benar! Hebat sekali.' : 'Belum tepat, yuk ingat lagi.'}</strong>
+                Huruf tersebut adalah <strong>${q.correctName}</strong>${q.harakatKey ? ` dengan harakat ${HARAKAT_MARKS[q.harakatKey].label}` : ''}.
+              </div>
+            </div>
+
+            <button type="button" onclick="nextQuestion()" class="btn-primary w-full py-3 mt-4 text-sm">
+              <span>${qNum === 10 ? 'Lihat Hasil' : 'Lanjut'}</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    /* =========================================================================
+       6. INITIALIZATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
 </html>
