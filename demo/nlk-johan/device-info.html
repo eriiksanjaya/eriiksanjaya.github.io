@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="content-type" content="text/html;charset=UTF-8" />
+
+    <meta name="theme-color" content="#F7F6F3" />
+
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon/index.svg" />
+
+    <title>Device Info</title>
+</head>
+
+<body class="bg-[#F7F6F3] text-[#37352F] m-0 min-h-screen">
+
+    <main class="w-full max-w-[640px] mx-auto px-5 py-12">
+
+        <div class="bg-white border border-[#E6E5E2] rounded-lg">
+
+            <!-- Header -->
+            <div class="px-6 py-5 border-b border-[#E6E5E2]">
+                <h1 class="text-xl font-semibold tracking-tight">
+                    Device Info
+                </h1>
+
+                <p class="mt-1 text-sm text-[#787774]">
+                    Information about your current device
+                </p>
+            </div>
+
+            <!-- Content -->
+            <div class="divide-y divide-[#E6E5E2]">
+
+                <!-- Product Name -->
+                <div class="px-6 py-5">
+                    <div class="text-sm text-[#787774] mb-1">
+                        Product Name
+                    </div>
+
+                    <div
+                        id="productName"
+                        class="text-[15px] font-medium text-[#37352F] break-all">
+                        Loading...
+                    </div>
+                </div>
+
+                <!-- Window Size -->
+                <div class="px-6 py-5">
+                    <div class="text-sm text-[#787774] mb-1">
+                        Window Size
+                    </div>
+
+                    <div
+                        id="win_size"
+                        class="text-[15px] font-medium text-[#37352F]">
+                        Loading...
+                    </div>
+                </div>
+
+                <!-- User Agent -->
+                <div class="px-6 py-5">
+                    <div class="text-sm text-[#787774] mb-1">
+                        User Agent
+                    </div>
+
+                    <div
+                        id="useragent"
+                        class="text-sm leading-6 text-[#37352F] break-all">
+                        Loading...
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="mt-4 text-center text-xs text-[#9B9A97]">
+            Device information
+        </div>
+
+    </main>
+
+    <script src="./assets/error.js" type="text/javascript"></script>
+    <script src="./assets/init.js" type="text/javascript"></script>
+
+</body>
+
+</html>

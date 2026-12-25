@@ -1,0 +1,1 @@
+window.__MANIFEST__ = {"data":["chat","expiredMikhmon","faq","footer","header","hero","login","package","popup","slider","status"],"style":["body","chat","faq","footer","header","hero","line","login","package","popup","slider","status"],"themes":["default"],"creator":true,"lang":"id"};

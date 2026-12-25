@@ -1,0 +1,3 @@
+window.themeConfig = {
+    active: "default"
+};
