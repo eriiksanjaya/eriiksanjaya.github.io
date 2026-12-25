@@ -1,0 +1,492 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Base64 Converter</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            font-family: Inter, sans-serif;
+        }
+
+        .base64-input {
+            scrollbar-width: none;
+        }
+
+        .base64-input::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+    <main class="mx-auto max-w-4xl px-4 py-10">
+
+        <!-- Header -->
+        <header class="mb-8 flex items-start justify-between">
+            <div>
+                <div class="mb-3 flex items-center gap-2 text-sm font-semibold text-teal-700">
+                    <i data-lucide="image" class="h-4 w-4"></i>
+                    Image Tools
+                </div>
+
+                <h1 class="text-2xl font-bold tracking-tight">
+                    Image to Base64
+                </h1>
+
+                <p class="mt-2 text-sm text-slate-500">
+                    Convert images into raw Base64 strings.
+                </p>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-white p-3">
+                <i data-lucide="file-image" class="h-6 w-6 text-teal-600"></i>
+            </div>
+        </header>
+
+        <!-- Upload -->
+        <section class="mb-8">
+            <label
+                for="fileInput"
+                class="group flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-white px-6 py-12 text-center transition hover:border-teal-500 hover:bg-teal-50/30"
+            >
+                <div class="mb-4 rounded-xl bg-teal-50 p-4 text-teal-700 transition group-hover:bg-teal-100">
+                    <i data-lucide="upload-cloud" class="h-7 w-7"></i>
+                </div>
+
+                <p class="font-semibold text-slate-800">
+                    Click to upload images
+                </p>
+
+                <p class="mt-2 text-xs text-slate-500">
+                    PNG, JPG, WEBP · Multiple files supported
+                </p>
+
+                <input
+                    type="file"
+                    id="fileInput"
+                    accept="image/png,image/jpeg,image/webp"
+                    multiple
+                    class="hidden"
+                >
+            </label>
+        </section>
+
+        <!-- Result Header -->
+        <section class="mb-4 flex flex-wrap items-center justify-between gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <h2 class="font-semibold">Converted Images</h2>
+
+                    <span
+                        id="imageCount"
+                        class="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-600"
+                    >
+                        0
+                    </span>
+                </div>
+
+                <p class="mt-1 text-xs text-slate-500">
+                    Base64 values without Data URI prefix.
+                </p>
+            </div>
+
+            <div id="globalActions" class="hidden items-center gap-2">
+                <button
+                    id="copyAllBtn"
+                    class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold transition hover:bg-slate-100"
+                >
+                    <i data-lucide="copy" class="h-4 w-4"></i>
+                    Copy All
+                </button>
+
+                <button
+                    id="exportBtn"
+                    class="flex items-center gap-2 rounded-lg bg-teal-700 px-3 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
+                >
+                    <i data-lucide="download" class="h-4 w-4"></i>
+                    Export JS
+                </button>
+            </div>
+        </section>
+
+        <!-- Image List -->
+        <section id="imageList" class="space-y-3">
+
+            <!-- Empty State -->
+            <div
+                id="emptyState"
+                class="rounded-xl border border-slate-200 bg-white py-16 text-center"
+            >
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                    <i data-lucide="images" class="h-6 w-6"></i>
+                </div>
+
+                <p class="text-sm font-semibold text-slate-700">
+                    No images uploaded
+                </p>
+
+                <p class="mt-1 text-xs text-slate-400">
+                    Upload images to start converting.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-8 flex items-center justify-between border-t border-slate-200 pt-5 text-xs text-slate-400">
+            <span class="flex items-center gap-2">
+                <i data-lucide="shield-check" class="h-4 w-4"></i>
+                100% Local Processing
+            </span>
+
+            <span>No server upload required</span>
+        </footer>
+
+    </main>
+
+    <!-- Toast -->
+    <div
+        id="toast"
+        class="fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-lg bg-slate-900 px-4 py-3 text-xs font-medium text-white opacity-0 shadow-xl transition-all duration-200 pointer-events-none"
+    ></div>
+
+    <script>
+    (function () {
+        "use strict";
+
+        var images = [];
+        var fileInput = document.getElementById("fileInput");
+        var imageList = document.getElementById("imageList");
+        var emptyState = document.getElementById("emptyState");
+        var imageCount = document.getElementById("imageCount");
+        var globalActions = document.getElementById("globalActions");
+        var toastTimer;
+
+        function showToast(message) {
+            var toast = document.getElementById("toast");
+
+            toast.textContent = message;
+            toast.classList.remove("opacity-0", "translate-y-4");
+            toast.classList.add("opacity-100", "translate-y-0");
+
+            clearTimeout(toastTimer);
+
+            toastTimer = setTimeout(function () {
+                toast.classList.add("opacity-0", "translate-y-4");
+                toast.classList.remove("opacity-100", "translate-y-0");
+            }, 1800);
+        }
+
+        function copyText(value) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(value);
+            }
+
+            return new Promise(function (resolve, reject) {
+                var textarea = document.createElement("textarea");
+
+                textarea.value = value;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                try {
+                    var success = document.execCommand("copy");
+                    textarea.remove();
+
+                    if (success) resolve();
+                    else reject();
+                } catch (error) {
+                    textarea.remove();
+                    reject(error);
+                }
+            });
+        }
+
+        function formatSize(base64) {
+            var bytes = Math.ceil(base64.length * 0.75);
+
+            if (bytes >= 1048576) {
+                return (bytes / 1048576).toFixed(2) + " MB";
+            }
+
+            return (bytes / 1024).toFixed(1) + " KB";
+        }
+
+        function readImage(file) {
+            return new Promise(function (resolve, reject) {
+                var reader = new FileReader();
+
+                reader.onload = function () {
+                    var result = String(reader.result);
+
+                    resolve({
+                        id: Date.now() + "-" + Math.random().toString(36).slice(2),
+                        name: file.name,
+                        type: file.type,
+                        preview: result,
+                        base64: result.split(",")[1]
+                    });
+                };
+
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        fileInput.addEventListener("change", async function () {
+            var files = Array.prototype.slice.call(fileInput.files);
+
+            if (!files.length) return;
+
+            var validFiles = files.filter(function (file) {
+                return [
+                    "image/png",
+                    "image/jpeg",
+                    "image/webp"
+                ].indexOf(file.type) !== -1;
+            });
+
+            if (validFiles.length !== files.length) {
+                showToast("Some files were skipped.");
+            }
+
+            try {
+                var results = await Promise.all(
+                    validFiles.map(readImage)
+                );
+
+                images = images.concat(results);
+
+                render();
+            } catch (error) {
+                showToast("Failed to read image.");
+            }
+
+            fileInput.value = "";
+        });
+
+        function render() {
+            imageList.innerHTML = "";
+
+            imageCount.textContent = images.length;
+
+            emptyState.classList.toggle(
+                "hidden",
+                images.length > 0
+            );
+
+            globalActions.classList.toggle(
+                "hidden",
+                images.length === 0
+            );
+
+            globalActions.classList.toggle(
+                "flex",
+                images.length > 0
+            );
+
+            images.forEach(function (item) {
+                var row = document.createElement("div");
+
+                row.className =
+                    "flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm transition hover:border-slate-300";
+
+                var preview = document.createElement("div");
+
+                preview.className =
+                    "h-16 w-16 shrink-0 overflow-hidden rounded-lg border border-slate-100 bg-slate-50";
+
+                var img = document.createElement("img");
+
+                img.src = item.preview;
+                img.alt = item.name;
+                img.className = "h-full w-full object-contain";
+
+                preview.appendChild(img);
+
+                var content = document.createElement("div");
+
+                content.className = "min-w-0 flex-1";
+
+                var metadata = document.createElement("div");
+
+                metadata.className =
+                    "mb-1.5 flex items-center justify-between gap-2";
+
+                var filename = document.createElement("span");
+
+                filename.className =
+                    "truncate text-xs font-medium text-slate-700";
+
+                filename.textContent = item.name;
+
+                var size = document.createElement("span");
+
+                size.className =
+                    "shrink-0 text-[10px] text-slate-400";
+
+                size.textContent = formatSize(item.base64);
+
+                metadata.appendChild(filename);
+                metadata.appendChild(size);
+
+                var controls = document.createElement("div");
+
+                controls.className = "flex min-w-0 items-center gap-2";
+
+                var input = document.createElement("input");
+
+                input.type = "text";
+                input.readOnly = true;
+                input.value = item.base64;
+
+                input.className =
+                    "base64-input h-10 min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-500 outline-none focus:border-teal-500";
+
+                var copyButton = document.createElement("button");
+
+                copyButton.type = "button";
+                copyButton.title = "Copy Base64";
+
+                copyButton.className =
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700";
+
+                copyButton.innerHTML =
+                    '<i data-lucide="copy" class="h-4 w-4"></i>';
+
+                copyButton.addEventListener("click", function () {
+                    copyText(item.base64).then(function () {
+                        copyButton.innerHTML =
+                            '<i data-lucide="check" class="h-4 w-4"></i>';
+
+                        copyButton.classList.add(
+                            "bg-green-50",
+                            "text-green-600"
+                        );
+
+                        lucide.createIcons();
+
+                        showToast("Base64 copied!");
+
+                        setTimeout(function () {
+                            copyButton.innerHTML =
+                                '<i data-lucide="copy" class="h-4 w-4"></i>';
+
+                            copyButton.classList.remove(
+                                "bg-green-50",
+                                "text-green-600"
+                            );
+
+                            lucide.createIcons();
+                        }, 1500);
+                    }).catch(function () {
+                        showToast("Failed to copy.");
+                    });
+                });
+
+                var deleteButton = document.createElement("button");
+
+                deleteButton.type = "button";
+                deleteButton.title = "Remove image";
+
+                deleteButton.className =
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600";
+
+                deleteButton.innerHTML =
+                    '<i data-lucide="trash-2" class="h-4 w-4"></i>';
+
+                deleteButton.addEventListener("click", function () {
+                    images = images.filter(function (image) {
+                        return image.id !== item.id;
+                    });
+
+                    render();
+                });
+
+                controls.appendChild(input);
+                controls.appendChild(copyButton);
+                controls.appendChild(deleteButton);
+
+                content.appendChild(metadata);
+                content.appendChild(controls);
+
+                row.appendChild(preview);
+                row.appendChild(content);
+
+                imageList.appendChild(row);
+            });
+
+            lucide.createIcons();
+        }
+
+        document.getElementById("copyAllBtn")
+            .addEventListener("click", function () {
+                var output = images.map(function (item) {
+                    return item.base64;
+                }).join("\n");
+
+                copyText(output).then(function () {
+                    showToast("All Base64 copied!");
+                }).catch(function () {
+                    showToast("Failed to copy.");
+                });
+            });
+
+        document.getElementById("exportBtn")
+            .addEventListener("click", function () {
+                var output = images.map(function (item) {
+                    return JSON.stringify(item.base64);
+                }).join(",\n");
+
+                var content =
+                    "window.sliderAssets = [\n" +
+                    output +
+                    "\n];\n";
+
+                var blob = new Blob([content], {
+                    type: "text/javascript"
+                });
+
+                var url = URL.createObjectURL(blob);
+                var link = document.createElement("a");
+
+                link.href = url;
+                link.download = "slider-assets.js";
+                link.click();
+
+                setTimeout(function () {
+                    URL.revokeObjectURL(url);
+                }, 1000);
+
+                showToast("JavaScript exported!");
+            });
+
+        lucide.createIcons();
+
+    })();
+    </script>
+
+</body>
+</html>
